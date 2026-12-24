@@ -13,6 +13,7 @@ export interface HolidayDoc {
 const holidaySchema = new Schema<HolidayDoc, Model<HolidayDoc>>(
   {
     name: { type: String, required: true, trim: true },
+    // Unique index also serves the leave engine's date-range scans.
     date: { type: Date, required: true, unique: true },
   },
   {
@@ -20,7 +21,5 @@ const holidaySchema = new Schema<HolidayDoc, Model<HolidayDoc>>(
     toJSON: toJSONOptions(),
   },
 );
-
-holidaySchema.index({ date: 1 }); // range scans for the leave engine (unique index also covers this)
 
 export const Holiday = model<HolidayDoc>('Holiday', holidaySchema);

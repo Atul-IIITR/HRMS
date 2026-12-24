@@ -28,7 +28,7 @@ async function extractText(filePath: string): Promise<{ text: string; pageCount:
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.pdf') {
     // Import the library module directly to avoid pdf-parse's debug self-test on index.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
     const pdfParse = require('pdf-parse/lib/pdf-parse.js') as (b: Buffer) => Promise<{ text: string; numpages: number }>;
     const buffer = fs.readFileSync(filePath);
     const parsed = await pdfParse(buffer);

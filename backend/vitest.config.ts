@@ -5,6 +5,7 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup/test-env.ts'],
     // Integration tests touch a shared DB; keep them serial to avoid cross-talk.
     fileParallelism: false,
     testTimeout: 20_000,

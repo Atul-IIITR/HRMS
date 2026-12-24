@@ -3,7 +3,7 @@ import { areTransactionsEnabled, REPLICA_SET_HELP } from '../config/database';
 import { ApiError } from './api-error';
 import { logger } from './logger';
 
-const MAX_RETRIES = 3;
+const MAX_RETRIES = 6;
 
 /**
  * Runs `work` inside a MongoDB transaction and retries on transient transaction

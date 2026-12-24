@@ -1,0 +1,31 @@
+{
+  "name": "northwind-hrms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered HRMS portal for Northwind Labs (MERN + TypeScript). Antino technical assessment.",
+  "author": "Prabhat Yadav",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:start": "node scripts/db-replset.mjs start",
+    "db:stop": "node scripts/db-replset.mjs stop",
+    "db:status": "node scripts/db-replset.mjs status",
+    "setup": "node scripts/setup.mjs",
+    "seed": "npm run seed --workspace backend",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "start": "npm run start --workspace backend",
+    "test": "npm run test --workspace backend",
+    "lint": "npm run lint --workspace backend && npm run lint --workspace frontend",
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

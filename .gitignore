@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Local MongoDB replica-set data (created by scripts/db-replset.mjs)
+.mongo-rs/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc
+*.local
+.cache/
+
+# Confidential assessment source documents (reviewers drop their own copies in).
+# Synthetic fixtures committed on purpose are force-added in data/.gitignore-safe lists.
+data/real/

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HRMS Portal — End-to-End Test Report</title>
+<style>
+  :root {
+    --brand: #4f46e5;
+    --brand-dark: #3730a3;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg-soft: #f8fafc;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --amber: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { line-height: 1.25; }
+  code, pre { font-family: "SF Mono", "Consolas", "Roboto Mono", monospace; }
+
+  /* ---- Cover ---- */
+  .cover {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 64px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%);
+    color: #fff;
+    page-break-after: always;
+  }
+  .cover .logo {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 28px;
+  }
+  .cover h1 { font-size: 40px; margin: 0 0 10px; letter-spacing: -0.5px; }
+  .cover .sub { font-size: 17px; color: #c7d2fe; margin: 0 0 40px; }
+  .cover .meta { font-size: 13px; color: #e0e7ff; }
+  .cover .meta b { color: #fff; }
+  .cover .meta div { margin: 4px 0; }
+  .badge-pass {
+    display: inline-block; margin-top: 32px;
+    background: #ecfdf5; color: #065f46;
+    font-weight: 700; font-size: 15px;
+    padding: 10px 20px; border-radius: 999px;
+  }
+
+  /* ---- Content ---- */
+  .page { padding: 48px 56px; }
+  .section { page-break-before: always; }
+  h2 {
+    font-size: 22px; color: var(--brand-dark);
+    border-bottom: 3px solid var(--brand);
+    padding-bottom: 8px; margin: 0 0 18px;
+  }
+  h3 { font-size: 15px; color: var(--ink); margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg-soft); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+  td.pass { color: var(--green); font-weight: 700; white-space: nowrap; }
+  td.center { text-align: center; }
+  tr { page-break-inside: avoid; }
+
+  pre {
+    background: #0f172a; color: #e2e8f0;
+    padding: 14px 16px; border-radius: 10px;
+    font-size: 11.5px; line-height: 1.5; overflow-x: auto;
+    page-break-inside: avoid; margin: 10px 0;
+  }
+  pre .k { color: #7dd3fc; }
+  pre .s { color: #86efac; }
+  pre .c { color: #94a3b8; }
+  .note {
+    border-left: 3px solid var(--brand);
+    background: var(--bg-soft);
+    padding: 8px 14px; margin: 10px 0; border-radius: 0 8px 8px 0;
+    color: #334155;
+  }
+  .creds { font-size: 12px; }
+  .creds td { padding: 5px 10px; }
+
+  /* ---- Screenshots ---- */
+  figure { margin: 0 0 26px; page-break-inside: avoid; }
+  figure img {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(15,23,42,.12);
+  }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  figcaption b { color: var(--ink); }
+  .shotnum {
+    display: inline-block; background: var(--brand); color: #fff;
+    font-weight: 700; font-size: 11px; border-radius: 6px;
+    padding: 2px 8px; margin-right: 8px;
+  }
+
+  ul.clean { margin: 8px 0; padding-left: 20px; }
+  ul.clean li { margin: 5px 0; }
+  .ok { color: var(--green); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="logo">🏢</div>
+  <h1>End-to-End Test Report</h1>
+  <p class="sub">AI-Powered HRMS Portal — Northwind Labs</p>
+  <div class="meta">
+    <div><b>Stack:</b> MERN + TypeScript (React, Express, MongoDB, Mongoose)</div>
+    <div><b>Environment:</b> Local — MongoDB replica set (transactions enabled), live Google Gemini API</div>
+    <div><b>Scope:</b> Auth · RBAC · Employees · Leave (apply + approve) · AI Policy Q&A · AI Resume Screening</div>
+    <div><b>Date:</b> 25 December 2026</div>
+  </div>
+  <div><span class="badge-pass">RESULT: 17 / 17 API steps passed · all UI flows verified</span></div>
+</section>
+
+<!-- ============ 1. APPROACH ============ -->
+<section class="page">
+  <h2>1. How this was tested</h2>
+  <p>The portal was exercised through two complementary layers, so the evidence is both
+     machine-verifiable and visual:</p>
+  <ul class="clean">
+    <li><b>Automated API walkthrough</b> — a script drives the real running backend through the full
+        user journey (auth → RBAC → employees → leave apply/approve → both AI features → logout),
+        asserting the HTTP status and inspecting every response body. This is the objective, reproducible proof.</li>
+    <li><b>Browser walkthrough</b> — the same journey performed through the React UI, with a screenshot
+        captured at each step (Section 4), the way a QA engineer demos a feature.</li>
+  </ul>
+  <p>Both layers ran against the <b>same live database and the live Gemini key</b> — nothing is mocked or stubbed.</p>
+
+  <h3>Seeded demo logins</h3>
+  <table class="creds">
+    <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+    <tr><td>HR Admin</td><td>hr@northwind.test</td><td>Password123!</td></tr>
+    <tr><td>Manager</td><td>manager@northwind.test</td><td>Password123!</td></tr>
+    <tr><td>Employee</td><td>employee@northwind.test</td><td>Password123!</td></tr>
+  </table>
+  <p class="muted">Passwords are shown here only because they are shared demo credentials; in the database
+     every password is stored as a bcrypt hash and is never returned by the API.</p>
+</section>
+
+<!-- ============ 2. SUMMARY ============ -->
+<section class="section page">
+  <h2>2. Results summary</h2>
+  <table>
+    <tr><th>#</th><th>Step</th><th>Endpoint</th><th class="center">Exp.</th><th class="center">Act.</th><th>Result</th></tr>
+    <tr><td>1</td><td>Health check (DB + AI status)</td><td><code>GET /health</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>2</td><td>Login as HR Admin (email + password vs DB)</td><td><code>POST /auth/login</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>3</td><td>Session restored from httpOnly cookie</td><td><code>GET /auth/me</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>4</td><td>Dashboard summary (role-aware)</td><td><code>GET /dashboard</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>5</td><td>List employees (paginated)</td><td><code>GET /employees</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>6</td><td>Dropdown options (departments / roles / managers)</td><td><code>GET /employees/meta/options</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>7</td><td>Create employee (password hashed with bcrypt)</td><td><code>POST /employees</code></td><td class="center">201</td><td class="center">201</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>8</td><td>Login as Employee</td><td><code>POST /auth/login</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>9</td><td>Leave balance (aggregated, not a counter)</td><td><code>GET /leave/balance</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>10</td><td>Apply for leave</td><td><code>POST /leave</code></td><td class="center">201</td><td class="center">201</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>11</td><td><b>RBAC:</b> Employee blocked from HR-only endpoint</td><td><code>GET /employees/meta/options</code></td><td class="center">403</td><td class="center">403</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>12</td><td>Approve leave as HR (atomic, transactional)</td><td><code>PUT /leave/:id/approve</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>13</td><td>AI Policy Q&A — answerable, grounded with citation</td><td><code>POST /ai/policy/ask</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>14</td><td>AI Policy Q&A — out of scope → "I don't know"</td><td><code>POST /ai/policy/ask</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>15</td><td>AI Screening — candidate + requirement list</td><td><code>GET /ai/screening/candidates</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>16</td><td>AI Screening — evaluate, each claim backed by a quote</td><td><code>POST /ai/screening/evaluate</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+    <tr><td>17</td><td>Logout (cookie cleared)</td><td><code>POST /auth/logout</code></td><td class="center">200</td><td class="center">200</td><td class="pass">✓ PASS</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3. EVIDENCE ============ -->
+<section class="section page">
+  <h2>3. Evidence — real responses from the live run</h2>
+
+  <h3>3.1 Health — DB transactions and AI are live</h3>
+<pre><span class="c">GET /api/v1/health  →  200</span>
+{
+  <span class="k">"database"</span>: { <span class="k">"state"</span>: <span class="s">"connected"</span>, <span class="k">"transactions"</span>: true },
+  <span class="k">"ai"</span>: { <span class="k">"enabled"</span>: true, <span class="k">"provider"</span>: <span class="s">"gemini"</span>, <span class="k">"model"</span>: <span class="s">"gemini-flash-lite-latest"</span> }
+}</pre>
+  <div class="note"><code>transactions: true</code> confirms MongoDB runs as a replica set, so multi-document
+     leave approvals are atomic.</div>
+
+  <h3>3.2 Authentication — credentials checked against the DB, bcrypt in use</h3>
+<pre><span class="c">POST /api/v1/auth/login   { "email": "hr@northwind.test", "password": "••••••" }  →  200</span>
+{ <span class="k">"user"</span>: { <span class="k">"employeeCode"</span>: <span class="s">"EMP001"</span>, <span class="k">"role"</span>: <span class="s">"HR_ADMIN"</span>, <span class="k">"firstName"</span>: <span class="s">"Priya"</span> } }</pre>
+  <ul class="clean">
+    <li>Password is hashed with <b>bcrypt</b> (<code>select: false</code>, stripped from every JSON response).</li>
+    <li>A wrong email <i>or</i> wrong password returns the same generic <code>INVALID_CREDENTIALS</code> — the API never leaks which accounts exist.</li>
+    <li>The JWT is set as an <b>httpOnly cookie</b>, so <code>GET /auth/me</code> restores the session on refresh.</li>
+  </ul>
+
+  <h3>3.3 Role-Based Access Control — enforced on the server</h3>
+<pre><span class="c">GET /api/v1/employees/meta/options   (as EMPLOYEE)  →  403</span>
+{ <span class="k">"error"</span>: { <span class="k">"code"</span>: <span class="s">"FORBIDDEN"</span>,
+           <span class="k">"message"</span>: <span class="s">"You do not have permission to perform this action."</span> } }</pre>
+  <div class="note">The <i>same</i> endpoint returned <b>200</b> for the HR Admin. Authorization is checked
+     in server middleware — it is not merely hidden in the UI.</div>
+
+  <h3>3.4 Leave — apply then approve (atomic, concurrency-safe)</h3>
+<pre><span class="c">POST /api/v1/leave      (as EMPLOYEE)  →  201   status: "PENDING"</span>
+<span class="c">PUT  /api/v1/leave/:id/approve  (as HR)  →  200</span>
+{ <span class="k">"status"</span>: <span class="s">"APPROVED"</span>, <span class="k">"reviewedBy"</span>: <span class="s">"EMP001"</span>, <span class="k">"reviewRemarks"</span>: <span class="s">"Approved"</span> }</pre>
+  <p>Approval runs inside a MongoDB transaction, guarded by a conditional update
+     (<code>findOneAndUpdate({ _id, status: 'PENDING' }, …)</code>), so two reviewers approving at once
+     cannot double-apply. Business rules were also observed firing correctly — an overlapping-date request
+     returned <b>409 Conflict</b>, and a request beyond the accrued balance returned
+     <b>400 INSUFFICIENT_LEAVE_BALANCE</b>.</p>
+
+  <h3>3.5 AI Feature 1 — Policy Q&A (grounded, no hallucination)</h3>
+<pre><span class="c">POST /ai/policy/ask   { "question": "How many casual leave days per year?" }  →  200</span>
+{
+  <span class="k">"answer"</span>: <span class="s">"Every employee is entitled to 12 days of casual leave per calendar year."</span>,
+  <span class="k">"sources"</span>: [{ <span class="k">"section"</span>: <span class="s">"3. Casual Leave"</span>, <span class="k">"page"</span>: 1,
+              <span class="k">"evidence"</span>: <span class="s">"Every employee is entitled to 12 days of casual leave per calendar year."</span> }],
+  <span class="k">"grounded"</span>: true
+}
+
+<span class="c">POST /ai/policy/ask   { "question": "What is the company share price?" }  →  200</span>
+{ <span class="k">"answer"</span>: <span class="s">"I don't know"</span>, <span class="k">"sources"</span>: [], <span class="k">"grounded"</span>: false }</pre>
+  <div class="note">Every citation is verified as an <b>exact substring</b> of the source policy document before it is
+     trusted. If the quote cannot be found, the claim is rejected — this is how fabrication is prevented.</div>
+
+  <h3>3.6 AI Feature 2 — Resume Screening (claim-by-claim, with proof)</h3>
+<pre><span class="c">POST /ai/screening/evaluate   { "candidateId": "resume-1-ananya-rao.md" }  →  200</span>
+{
+  <span class="k">"candidateName"</span>: <span class="s">"Ananya Rao"</span>,
+  <span class="k">"requirements"</span>: [
+    { <span class="k">"requirement"</span>: <span class="s">"2+ years building web applications"</span>, <span class="k">"supported"</span>: true,
+      <span class="k">"evidence"</span>: <span class="s">"Full-stack developer with 4 years of professional experience…"</span> },
+    { <span class="k">"requirement"</span>: <span class="s">"Strong proficiency in JavaScript and TypeScript"</span>, <span class="k">"supported"</span>: true,
+      <span class="k">"evidence"</span>: <span class="s">"JavaScript, TypeScript, React.js, Node.js, Express.js, MongoDB…"</span> }
+    <span class="c">/* …9 requirements total, each marked supported/unsupported with a verbatim quote… */</span>
+  ]
+}</pre>
+</section>
+
+<!-- ============ 4. SCREENSHOTS ============ -->
+<section class="section page">
+  <h2>4. Browser walkthrough</h2>
+  <p class="muted">The same journey, performed through the React UI in a real browser.</p>
+
+  <figure>
+    <img src="screenshots/01-login.png" />
+    <figcaption><span class="shotnum">01</span><b>Login</b> — demo-role dropdown pre-fills credentials; the password show/hide (eye) toggle reveals the value. Sign-in still verifies against the database.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/02-dashboard-hr.png" />
+    <figcaption><span class="shotnum">02</span><b>Dashboard (HR Admin)</b> — role-aware summary: headcount, today's attendance, pending approvals, recent leave.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/03-employees-list.png" />
+    <figcaption><span class="shotnum">03</span><b>Employees</b> — paginated directory with search and filters by department, role and status.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/04-employee-create.png" />
+    <figcaption><span class="shotnum">04</span><b>Add employee</b> — create form with the role dropdown; the password is hashed server-side on submit.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/05-leave-apply.png" />
+    <figcaption><span class="shotnum">05</span><b>Apply for leave (Employee)</b> — leave type, date range and reason; balance is shown live above.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/06-leave-approve.png" />
+    <figcaption><span class="shotnum">06</span><b>Approvals (HR / Manager)</b> — pending team requests with one-click Approve / Reject.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/07-ai-policy.png" />
+    <figcaption><span class="shotnum">07</span><b>AI Policy Assistant — grounded answer</b> — the reply cites its exact source line ("3. Casual Leave · page 1").</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/08-ai-policy-idk.png" />
+    <figcaption><span class="shotnum">08</span><b>AI Policy Assistant — honest refusal</b> — an out-of-scope question returns "I don't know" instead of inventing an answer.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/09-ai-screening.png" />
+    <figcaption><span class="shotnum">09</span><b>AI Resume Screening</b> — each job requirement is matched against the résumé (9/9 supported here), every "supported" claim backed by a verbatim quote.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/10-rbac-employee.png" />
+    <figcaption><span class="shotnum">10</span><b>RBAC in the UI (Employee)</b> — an employee signs in to a limited sidebar: no Employees, Attendance, Approvals or Screening.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 5. CONCLUSION ============ -->
+<section class="section page">
+  <h2>5. Conclusion</h2>
+  <p>Every core capability was exercised against a live backend, a real MongoDB replica set, and the live Gemini API:</p>
+  <ul class="clean">
+    <li><span class="ok">Auth &amp; sessions</span> — DB-backed login, bcrypt hashing, httpOnly-cookie JWT, safe generic errors.</li>
+    <li><span class="ok">RBAC</span> — enforced server-side; a lower-privilege user is rejected with <code>403</code> on the same endpoint an admin can use.</li>
+    <li><span class="ok">Employees</span> — list, dropdown metadata, and create (with hashed password) all work.</li>
+    <li><span class="ok">Leave</span> — apply → approve runs as an atomic, transactional, concurrency-safe state machine, with balance and overlap rules enforced.</li>
+    <li><span class="ok">AI</span> — both features are <b>grounded</b>: citations are verified against the source, and the system answers "I don't know" rather than hallucinating.</li>
+  </ul>
+  <p><b>All 17 automated API steps passed, and each flow was confirmed in the UI.</b></p>
+</section>
+
+</body>
+</html>

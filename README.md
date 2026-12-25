@@ -7,6 +7,10 @@ engine with MongoDB transactions, a role-aware dashboard, and two real-LLM AI fe
 
 > Built for the Antino technical assessment (Round 1).
 
+**▶ Demo video:** [`HRMS_Demo.mp4`](HRMS_Demo.mp4) (download to play) &nbsp;·&nbsp;
+**📄 Test report:** [PDF](docs/HRMS_E2E_Test_Report.pdf) / [Markdown](docs/E2E_TEST_REPORT.md) &nbsp;·&nbsp;
+**📝 One-page note:** [PDF](docs/HRMS_Submission_Note.pdf) / [Markdown](docs/SUBMISSION_NOTE.md)
+
 ---
 
 ## Table of contents
@@ -39,6 +43,7 @@ engine with MongoDB transactions, a role-aware dashboard, and two real-LLM AI fe
 Every core flow was verified **end-to-end** against the live backend, a real MongoDB replica set,
 and the live Gemini API — **17 / 17 API steps passed** and each flow was captured in the UI.
 
+▶ Demo video: [`HRMS_Demo.mp4`](HRMS_Demo.mp4) &nbsp;·&nbsp;
 📄 Full report: [`docs/E2E_TEST_REPORT.md`](docs/E2E_TEST_REPORT.md) &nbsp;·&nbsp;
 📎 PDF (ready to send): [`docs/HRMS_E2E_Test_Report.pdf`](docs/HRMS_E2E_Test_Report.pdf)
 

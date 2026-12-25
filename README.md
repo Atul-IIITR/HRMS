@@ -11,6 +11,7 @@ engine with MongoDB transactions, a role-aware dashboard, and two real-LLM AI fe
 
 ## Table of contents
 
+- [Screenshots & end-to-end test report](#screenshots--end-to-end-test-report)
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -32,6 +33,37 @@ engine with MongoDB transactions, a role-aware dashboard, and two real-LLM AI fe
 - [Known limitations](#known-limitations)
 
 ---
+
+## Screenshots & end-to-end test report
+
+Every core flow was verified **end-to-end** against the live backend, a real MongoDB replica set,
+and the live Gemini API — **17 / 17 API steps passed** and each flow was captured in the UI.
+
+📄 Full report: [`docs/E2E_TEST_REPORT.md`](docs/E2E_TEST_REPORT.md) &nbsp;·&nbsp;
+📎 PDF (ready to send): [`docs/HRMS_E2E_Test_Report.pdf`](docs/HRMS_E2E_Test_Report.pdf)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/01-login.png" alt="Login"/><br/><sub><b>1. Login</b> — demo-role dropdown pre-fills credentials; password show/hide (eye) toggle. Sign-in still verifies against the database.</sub></td>
+<td width="50%"><img src="docs/screenshots/02-dashboard-hr.png" alt="HR dashboard"/><br/><sub><b>2. Dashboard (HR Admin)</b> — role-aware metrics: headcount, today's attendance, pending approvals, recent leave.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/03-employees-list.png" alt="Employees"/><br/><sub><b>3. Employees</b> — paginated directory with search and department / role / status filters.</sub></td>
+<td width="50%"><img src="docs/screenshots/04-employee-create.png" alt="Add employee"/><br/><sub><b>4. Add employee</b> — create form with the role dropdown; password is hashed (bcrypt) server-side.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/05-leave-apply.png" alt="Apply leave"/><br/><sub><b>5. Apply for leave (Employee)</b> — leave type, date range and reason; live balance shown above.</sub></td>
+<td width="50%"><img src="docs/screenshots/06-leave-approve.png" alt="Approvals"/><br/><sub><b>6. Approvals (HR / Manager)</b> — pending team requests with one-click Approve / Reject (atomic, transactional).</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/07-ai-policy.png" alt="AI policy grounded answer"/><br/><sub><b>7. AI Policy Assistant — grounded</b> — the answer cites its exact source line ("3. Casual Leave · page 1").</sub></td>
+<td width="50%"><img src="docs/screenshots/08-ai-policy-idk.png" alt="AI policy I don't know"/><br/><sub><b>8. AI Policy Assistant — honest refusal</b> — an out-of-scope question returns "I don't know" instead of inventing an answer.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/09-ai-screening.png" alt="AI resume screening"/><br/><sub><b>9. AI Resume Screening</b> — each job requirement matched against the résumé (9/9 supported), every claim backed by a verbatim quote.</sub></td>
+<td width="50%"><img src="docs/screenshots/10-rbac-employee.png" alt="RBAC employee view"/><br/><sub><b>10. RBAC in the UI (Employee)</b> — an employee signs in to a limited sidebar: no Employees, Attendance, Approvals or Screening.</sub></td>
+</tr>
+</table>
 
 ## Features
 
@@ -192,7 +224,7 @@ See [`backend/.env.example`](backend/.env.example). Key ones:
 | `COMPANY_TIMEZONE` | `Asia/Kolkata` | Business-date calculations |
 | `AI_PROVIDER` | *(empty)* | `gemini` or `openai`; empty = AI disabled |
 | `AI_API_KEY` | *(empty)* | Never exposed to the frontend |
-| `AI_MODEL` | *(empty)* | Defaults: `gemini-2.0-flash` / `gpt-4o-mini` |
+| `AI_MODEL` | *(empty)* | Defaults: `gemini-flash-lite-latest` / `gpt-4o-mini` |
 
 ## Seed data
 

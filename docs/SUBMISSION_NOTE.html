@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><title>HRMS — One-Page Note</title>
+<style>
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1e293b;margin:0;font-size:11px;line-height:1.5;}
+  .page{padding:34px 40px;}
+  h1{font-size:19px;color:#3730a3;margin:0 0 4px;}
+  .meta{font-size:10px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;margin:10px 0 4px;}
+  .meta b{color:#1e293b;}
+  hr{border:none;border-top:2px solid #4f46e5;margin:12px 0;}
+  h2{font-size:13px;color:#3730a3;margin:14px 0 5px;}
+  ul{margin:5px 0;padding-left:18px;}
+  li{margin:4px 0;}
+  b{color:#0f172a;}
+  code{font-family:"Consolas",monospace;background:#f1f5f9;padding:1px 4px;border-radius:4px;font-size:10px;}
+  .tag{color:#065f46;font-weight:700;}
+</style></head>
+<body><div class="page">
+  <h1>One-Page Note — AI-Powered HRMS Portal (Northwind Labs)</h1>
+  <div class="meta">
+    <b>Repo:</b> github.com/Atul-IIITR/HRMS &nbsp;·&nbsp; <b>Stack:</b> MERN + TypeScript &nbsp;·&nbsp;
+    <b>Setup (3 cmds):</b> <code>npm install</code> → <code>npm run setup</code> → <code>npm run dev</code><br/>
+    <b>Demo logins</b> (password <code>Password123!</code>): hr@northwind.test · manager@northwind.test · employee@northwind.test
+  </div>
+  <hr/>
+
+  <h2>1. Decisions I made where the brief was unclear</h2>
+  <ul>
+    <li><b>Leave accrual timing.</b> Casual leave (12/yr) accrues <b>1 per month</b>; future months are not pre-credited, so entitlement can't be spent before it's earned. Sick leave (8/yr) is credited up front but <b>pro-rated for mid-year joiners</b>.</li>
+    <li><b>Timezone-safe dates.</b> Date-only fields are stored as <b>UTC midnight</b>; weekend/holiday math is deterministic UTC. The company timezone only decides what "today" is.</li>
+    <li><b>Self-review blocked for everyone, HR included.</b> Cross-year requests rejected (one per calendar year); leave counted in <b>whole working days</b> (half-day is attendance-only).</li>
+    <li><b>Concurrency.</b> Leave ops run in <b>MongoDB transactions</b> and serialize on the employee doc (<code>leaveVersion</code>), so simultaneous requests can't overdraw a balance or bypass overlap checks.</li>
+    <li><b>Data.</b> The official data files weren't in the workspace, so the repo ships <b>clearly-labelled synthetic fixtures</b>; the loader prefers real files dropped into <code>data/</code>.</li>
+  </ul>
+
+  <h2>2. Which AI tools I used, and for what</h2>
+  <ul>
+    <li><b>Claude (Claude Code)</b> — development: scaffolding the modular monolith, the transactional leave engine, server-side RBAC, the AI grounding/verification layer, the test suite, the docs, and the end-to-end verification pass.</li>
+    <li><b>Google Gemini (<code>gemini-flash-lite-latest</code>)</b> — the <i>product</i> LLM at runtime for the two AI features (policy Q&amp;A, resume screening), behind a provider abstraction. All citation/quote verification around it is deterministic code, not the model.</li>
+  </ul>
+
+  <h2>3. Two things the AI got wrong, and how I caught them</h2>
+  <ul>
+    <li><b>Wrong/stale model id.</b> The first Gemini model id (<code>gemini-2.0-flash</code>) returned <b>404 "no longer available"</b>, and a suggested replacement <b>503'd under load</b>. I caught it by <b>actually hitting the <code>/ai/policy/ask</code> endpoint</b> rather than trusting the code — then queried the provider's model list and pinned the stable alias that now passes live.</li>
+    <li><b>A test that "passed" but proved nothing.</b> An automated screenshot of the "I don't know" case was captured while the UI still said <i>"Thinking…"</i>, because the wait matched the phrase "I don't know" that also appears in the page's <b>static description text</b>. I caught it by <b>visually reviewing every screenshot</b> and fixed the wait to key off the rendered answer. (Likewise, an E2E leave request returned <code>400 INSUFFICIENT_LEAVE_BALANCE</code> — a status assertion surfaced it, and I confirmed it was <i>correct</i> accrual behaviour, not a bug.)</li>
+  </ul>
+
+  <h2>4. What I'd do with one more week</h2>
+  <ul>
+    <li><b>Deploy a live URL</b> (Render/Railway + MongoDB Atlas) — zero local setup for reviewers.</li>
+    <li><b>Notifications</b> — email / in-app alerts on leave status changes + a manager approvals digest.</li>
+    <li><b>CI + browser E2E</b> — the existing 54 tests in GitHub Actions, plus Playwright end-to-end tests.</li>
+    <li><b>AI evaluation set</b> — golden policy-Q&amp;A and screening cases run on each change to catch grounding/accuracy regressions.</li>
+    <li><b>Polish</b> — richer attendance calendar, an audit log for privileged actions, and an accessibility pass.</li>
+  </ul>
+</div></body></html>

@@ -169,11 +169,13 @@ export async function evaluateCandidate(candidateId: string) {
     const item = byIndex[i] ?? byIndex.find((x) => x.requirement?.trim() === requirement.trim());
     const supportedClaim = Boolean(item?.supported);
     const evidence = item?.evidence ?? null;
+    // We trust "supported" only if the quote is actually present in the resume text.
+    const grounded = evidence ? evidenceIsGrounded(evidence, resume.normalizedText) : false;
 
-    if (supportedClaim && evidence && evidenceIsGrounded(evidence, resume.normalizedText)) {
-      return { requirement, supported: true, evidence: evidence.trim(), sourcePage: item?.sourcePage ?? null };
+    if (supportedClaim && grounded) {
+      return { requirement, supported: true, evidence: evidence!.trim(), sourcePage: item?.sourcePage ?? null };
     }
-    if (supportedClaim && (!evidence || !evidenceIsGrounded(evidence, resume.normalizedText))) {
+    if (supportedClaim) {
       // Model claimed support but the quote isn't in the resume — reject the fabrication.
       return {
         requirement,

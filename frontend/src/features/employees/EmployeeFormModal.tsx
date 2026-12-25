@@ -6,13 +6,14 @@ import { Button } from '../../components/ui/Button';
 import { Field, Input, Select } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { useCreateEmployee, useEmployeeOptions, useUpdateEmployee } from './employees.api';
+import { ROLES, ROLE_OPTIONS } from '../../constants/roles';
 import type { Employee } from '../../types';
 
 const baseSchema = {
   firstName: z.string().min(1, 'Required'),
   lastName: z.string().min(1, 'Required'),
   email: z.string().email('Valid email required'),
-  role: z.enum(['HR_ADMIN', 'MANAGER', 'EMPLOYEE']),
+  role: z.enum(ROLES),
   department: z.string().min(1, 'Required'),
   designation: z.string().min(1, 'Required'),
   joiningDate: z.string().min(1, 'Required'),
@@ -124,9 +125,11 @@ export function EmployeeFormModal({
         )}
         <Field label="Role" error={formState.errors.role?.message}>
           <Select {...register('role')}>
-            <option value="EMPLOYEE">Employee</option>
-            <option value="MANAGER">Manager</option>
-            <option value="HR_ADMIN">HR Admin</option>
+            {ROLE_OPTIONS.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label="First name" error={formState.errors.firstName?.message}>

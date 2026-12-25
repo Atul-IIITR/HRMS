@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import type { LeaveStatus, AttendanceStatus, Role } from '../../types';
+import { ROLE_LABELS } from '../../constants/roles';
 
 const tones: Record<string, string> = {
   gray: 'bg-slate-100 text-slate-600',
@@ -37,7 +38,10 @@ export function AttendanceBadge({ status }: { status: AttendanceStatus }) {
   return <Badge tone={attendanceTone[status]}>{status.replace('_', '-')}</Badge>;
 }
 
-const roleLabel: Record<Role, string> = { HR_ADMIN: 'HR Admin', MANAGER: 'Manager', EMPLOYEE: 'Employee' };
 export function RoleBadge({ role }: { role: Role }) {
-  return <Badge tone={role === 'HR_ADMIN' ? 'blue' : role === 'MANAGER' ? 'amber' : 'gray'}>{roleLabel[role]}</Badge>;
+  return (
+    <Badge tone={role === 'HR_ADMIN' ? 'blue' : role === 'MANAGER' ? 'amber' : 'gray'}>
+      {ROLE_LABELS[role]}
+    </Badge>
+  );
 }

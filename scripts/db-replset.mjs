@@ -120,7 +120,7 @@ async function start() {
   if (await isPortOpen(PORT)) {
     log(`A mongod is already listening on ${PORT}. Ensuring replica set...`);
     await ensureReplicaSet();
-    log(`Ready: mongodb://${HOST}/northwind_hrms?replicaSet=${REPL_SET}`);
+    log(`Ready: mongodb://${HOST}/hrmsportal?replicaSet=${REPL_SET}`);
     return;
   }
 
@@ -148,7 +148,7 @@ async function start() {
     process.exit(1);
   }
   await ensureReplicaSet();
-  log(`Ready: mongodb://${HOST}/northwind_hrms?replicaSet=${REPL_SET}`);
+  log(`Ready: mongodb://${HOST}/hrmsportal?replicaSet=${REPL_SET}`);
 }
 
 async function stop() {

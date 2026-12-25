@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import type { Express } from 'express';
 import { createApp } from '../../src/app';
-import { connectDatabase, disconnectDatabase, areTransactionsEnabled } from '../../src/config/database';
+import { connectDatabase, disconnectDatabase } from '../../src/config/database';
 import { Employee } from '../../src/modules/employees/employee.model';
 import { Holiday } from '../../src/modules/holidays/holiday.model';
 import { LeaveRequest } from '../../src/modules/leave/leave.model';
@@ -26,10 +26,6 @@ export async function connectTestDb(): Promise<void> {
 
 export async function closeTestDb(): Promise<void> {
   await disconnectDatabase();
-}
-
-export function transactionsReady(): boolean {
-  return areTransactionsEnabled();
 }
 
 export async function clearDb(): Promise<void> {
@@ -72,10 +68,6 @@ export async function createEmployee(opts: CreateEmployeeOpts = {}) {
     managerId: opts.managerId ?? null,
     isActive: opts.isActive ?? true,
   });
-}
-
-export async function addHoliday(name: string, date: string) {
-  return Holiday.create({ name, date: parseBusinessDate(date) });
 }
 
 /** Returns a supertest agent already authenticated as the given credentials. */

@@ -99,6 +99,15 @@ function serialize(doc: Partial<EmployeeDoc> & { _id: unknown }, manager: Manage
   };
 }
 
+/** Serialize one employee together with its resolved manager reference. */
+async function serializeWithManager(
+  doc: Partial<EmployeeDoc> & { _id: unknown; managerId?: mongoose.Types.ObjectId | null },
+) {
+  const managerMap = await resolveManagerRefs([doc.managerId]);
+  const manager = doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null;
+  return serialize(doc, manager);
+}
+
 export async function createEmployee(input: CreateEmployeeInput) {
   if (input.managerId) {
     await assertEligibleManager(input.managerId);
@@ -119,8 +128,7 @@ export async function createEmployee(input: CreateEmployeeInput) {
       managerId: input.managerId ?? null,
       isActive: true,
     });
-    const managerMap = await resolveManagerRefs([created.managerId]);
-    return serialize(created, created.managerId ? managerMap.get(String(created.managerId)) ?? null : null);
+    return serializeWithManager(created);
   } catch (err) {
     if ((err as { code?: number }).code === 11000) {
       const field = Object.keys((err as { keyValue?: Record<string, unknown> }).keyValue ?? {})[0];
@@ -187,8 +195,7 @@ export async function getEmployeeById(id: string, actor: AuthUser) {
   if (actor.role === ROLES.EMPLOYEE && !isSelf) throw ApiError.forbidden();
   if (actor.role === ROLES.MANAGER && !isSelf && !isDirectReport) throw ApiError.forbidden();
 
-  const managerMap = await resolveManagerRefs([doc.managerId]);
-  return serialize(doc, doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null);
+  return serializeWithManager(doc);
 }
 
 export async function adminUpdateEmployee(id: string, input: AdminUpdateEmployeeInput) {
@@ -211,8 +218,7 @@ export async function adminUpdateEmployee(id: string, input: AdminUpdateEmployee
     }
     throw err;
   }
-  const managerMap = await resolveManagerRefs([doc.managerId]);
-  return serialize(doc, doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null);
+  return serializeWithManager(doc);
 }
 
 export async function assignManager(id: string, managerId: string | null) {
@@ -231,8 +237,7 @@ export async function assignManager(id: string, managerId: string | null) {
   }
 
   await doc.save();
-  const managerMap = await resolveManagerRefs([doc.managerId]);
-  return serialize(doc, doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null);
+  return serializeWithManager(doc);
 }
 
 export async function setStatus(id: string, isActive: boolean, actor: AuthUser) {
@@ -245,8 +250,7 @@ export async function setStatus(id: string, isActive: boolean, actor: AuthUser) 
   doc.isActive = isActive;
   doc.deactivatedAt = isActive ? null : new Date();
   await doc.save(); // soft operation — attendance & leave history are preserved
-  const managerMap = await resolveManagerRefs([doc.managerId]);
-  return serialize(doc, doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null);
+  return serializeWithManager(doc);
 }
 
 /** Dropdown/meta options built from live records (no hardcoded lists). */
@@ -275,8 +279,7 @@ export async function getEmployeeOptions() {
 export async function getProfile(actorId: string) {
   const doc = await Employee.findById(actorId).select(PUBLIC_FIELDS).lean();
   if (!doc) throw ApiError.notFound('Profile not found.', 'PROFILE_NOT_FOUND');
-  const managerMap = await resolveManagerRefs([doc.managerId]);
-  return serialize(doc, doc.managerId ? managerMap.get(String(doc.managerId)) ?? null : null);
+  return serializeWithManager(doc);
 }
 
 export async function updateProfile(actorId: string, input: { firstName: string; lastName: string }) {

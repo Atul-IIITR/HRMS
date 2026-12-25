@@ -17,7 +17,7 @@ const envSchema = z.object({
   MONGODB_URI: z
     .string()
     .min(1, 'MONGODB_URI is required')
-    .default('mongodb://127.0.0.1:27018/northwind_hrms?replicaSet=rs0'),
+    .default('mongodb://127.0.0.1:27017/hrmsportal'),
 
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.string().default('1d'),
@@ -51,5 +51,3 @@ export const env = {
   /** True only when a provider AND an API key are configured. */
   aiEnabled: Boolean(data.AI_PROVIDER && data.AI_API_KEY),
 } as const;
-
-export type Env = typeof env;

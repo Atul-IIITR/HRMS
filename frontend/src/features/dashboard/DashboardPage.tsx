@@ -33,8 +33,8 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Welcome back, {user?.firstName} 👋</h2>
-        <p className="text-sm text-slate-500">Here’s what’s happening across your workspace today.</p>
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">Welcome back, {user?.firstName} 👋</h2>
+        <p className="mt-0.5 text-sm text-slate-500">Here’s what’s happening across your workspace today.</p>
       </div>
 
       {data.role === 'HR_ADMIN' && <HrView data={data} />}

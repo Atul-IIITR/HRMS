@@ -15,7 +15,7 @@ beforeEach(clearDb);
 
 /**
  * These tests exercise the transaction + employee-level write-conflict protection.
- * They require a replica set (the dev one on 27018). The critical property is that
+ * They require a replica set (your 27017 single-node RS, or the 27018 fallback). The critical property is that
  * concurrency can never corrupt balances or bypass the overlap rule.
  */
 describe('Concurrent leave operations stay consistent', () => {

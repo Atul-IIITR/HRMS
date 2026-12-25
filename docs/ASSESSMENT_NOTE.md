@@ -11,9 +11,13 @@ screen recording and demo logins are in the README.)
   synthetic fixtures** (40 employees, 2026 holidays, a sample HR policy, a JD, 5 resumes) and a
   seed loader that **prefers real files** (JSON/CSV) the moment they are dropped into `data/`.
   Nothing is presented as official company data.
-- **Replica set without touching the existing MongoDB service:** transactions need a replica
-  set, so `npm run db:start` runs a **dedicated** `mongod` on **port 27018** with its own data
-  directory, leaving the machine's standalone MongoDB on 27017 untouched.
+- **Database:** the app uses the local MongoDB on **`127.0.0.1:27017`**, database **`hrmsportal`**,
+  with one collection per entity (`employees`, `attendances`, `leaverequests`, `holidays`).
+  Transactions need a replica set, so `scripts/enable-replicaset-27017.ps1` turns that service
+  into a **single-node replica set** once — a **data-safe, reversible** change (config backup +
+  auto-rollback). Teams that can't touch the service instead run a **bundled dedicated** `mongod`
+  on **port 27018** (`npm run db:start`). Automated **tests** always use the 27018 instance with an
+  isolated `hrmsportal_test` DB, so they never touch real data and need no admin rights.
 - **Date model:** date-only fields are stored as **UTC midnight**; weekend/holiday math is UTC
   and deterministic. The company timezone (`Asia/Kolkata`) is used only to determine "today".
 - **Leave specifics** the brief left open: casual accrual derived from joining date + current

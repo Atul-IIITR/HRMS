@@ -13,5 +13,3 @@ export const policyAnswerSchema = z.object({
     )
     .default([]),
 });
-
-export type PolicyAnswer = z.infer<typeof policyAnswerSchema>;

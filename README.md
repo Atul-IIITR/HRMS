@@ -98,9 +98,10 @@ reasoning for each in [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md).
 ## Prerequisites
 
 - **Node.js ≥ 20** (tested on Node 22/26) and npm.
-- **MongoDB Community Server ≥ 6** installed locally (the `mongod` binary must be available;
-  the setup script finds it on `PATH` or under `C:\Program Files\MongoDB\Server\*`).
-  A running MongoDB **service is not required** — the project starts its own dedicated instance.
+- **MongoDB Community Server ≥ 6** installed locally. The app connects to your MongoDB on
+  `127.0.0.1:27017` (database `hrmsportal`) by default. Because the leave engine uses
+  transactions, that MongoDB must run in **replica-set mode** — enable it once with the
+  data-safe script below (or use the bundled `:27018` replica set, which needs no admin).
 - No cloud account, no paid hosting, no Docker required.
 
 ## Local setup (3 commands)
@@ -112,8 +113,11 @@ npm run dev
 ```
 
 - `npm run setup` creates `backend/.env` (with a generated `JWT_SECRET`), ensures seed
-  fixtures exist, starts a **dedicated local replica set on port 27018**, verifies transaction
-  support, syncs indexes, and seeds the data — all **non-destructively** and idempotently.
+  fixtures exist, checks that the configured MongoDB is reachable and **transaction-capable**
+  (and tells you exactly how to enable replica-set mode if it is not — see below), syncs
+  indexes, and seeds the data — all **non-destructively** and idempotently.
+- First time only, if your `27017` MongoDB is a standalone, enable replica-set mode once (see
+  **[Replica-set configuration](#replica-set-configuration)**) so leave transactions work.
 - `npm run dev` runs the backend (`:5000`) and frontend (`:5173`) together.
 
 Then open **http://localhost:5173** and log in with a demo account below.
@@ -123,17 +127,48 @@ Other root scripts: `npm run build`, `npm run start`, `npm run test`, `npm run l
 
 ## Replica-set configuration
 
-MongoDB transactions require a replica set. This project runs a **separate single-node
-replica set** (`rs0`) on **port 27018** with its own data directory (`.mongo-rs/`), so it
-**never touches an existing MongoDB service** you may have on 27017.
+The leave engine uses MongoDB **multi-document transactions**, and MongoDB only allows
+transactions on a **replica set**. There are two supported ways to get one — pick either.
 
-`npm run db:start` (invoked by `setup`) is cross-platform and:
+### Option A — use your local MongoDB on `27017` (default config)
 
-1. finds `mongod` (PATH, or `C:\Program Files\MongoDB\Server\*\bin` on Windows),
-2. launches it detached with `--replSet rs0 --port 27018 --dbpath .mongo-rs/data`,
-3. runs `replSetInitiate` and waits until the node is `PRIMARY`.
+The default `MONGODB_URI` points at your own MongoDB service, database `hrmsportal`:
 
-Stop it with `npm run db:stop`. If `mongod` is not found, the script prints the exact fix.
+```
+mongodb://127.0.0.1:27017/hrmsportal
+```
+
+A standalone `mongod` cannot run transactions, so enable a **single-node replica set** once.
+This is **data-safe and reversible** — it does not delete or move any data; it only adds a
+`replication.replSetName` line to `mongod.cfg`, restarts the service, and runs the one-time
+`rs.initiate()`. A single-node replica set still behaves like a standalone for ordinary
+reads/writes, so other apps on `27017` keep working.
+
+Run this **once**, in an **Administrator** PowerShell (it needs rights to edit the service
+config and restart the service):
+
+```powershell
+cd C:\Users\ASUS\Desktop\HRMS
+powershell -ExecutionPolicy Bypass -File .\scripts\enable-replicaset-27017.ps1
+```
+
+The script backs up `mongod.cfg` first and rolls back automatically if the service fails to
+restart. To revert later, restore the printed `.hrms-bak-*` backup and `Restart-Service MongoDB`.
+
+### Option B — bundled dedicated replica set on `27018` (no admin needed)
+
+If you cannot (or prefer not to) touch the `27017` service, this project ships a **separate
+single-node replica set** (`rs0`) on **port 27018** with its own data directory (`.mongo-rs/`),
+which **never touches** your `27017` service. Start it and point the app at it:
+
+```bash
+npm run db:start      # finds mongod, launches rs0 on :27018, waits for PRIMARY
+# then set in backend/.env:
+# MONGODB_URI=mongodb://127.0.0.1:27018/hrmsportal?replicaSet=rs0
+```
+
+Stop it with `npm run db:stop`; check it with `npm run db:status`. If `mongod` is not found,
+the script prints the exact fix.
 
 > **Optional Docker alternative** (if you prefer not to install MongoDB):
 > ```bash
@@ -150,7 +185,7 @@ See [`backend/.env.example`](backend/.env.example). Key ones:
 | Variable | Default | Notes |
 |---|---|---|
 | `PORT` | `5000` | Backend port |
-| `MONGODB_URI` | `mongodb://127.0.0.1:27018/northwind_hrms?replicaSet=rs0` | Points at the dedicated replica set |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/hrmsportal` | Your local MongoDB (needs replica-set mode — see above) |
 | `JWT_SECRET` | *(generated by setup)* | Min 16 chars; never commit it |
 | `JWT_EXPIRES_IN` | `1d` | Token lifetime |
 | `CLIENT_URL` | `http://localhost:5173` | CORS origin |

@@ -325,27 +325,27 @@ async function transition(
 
   return withTransaction(async (session) => {
     const now = new Date();
-    const update: Record<string, unknown> = {
-      $set: { status: to },
-      $push: {
-        statusHistory: {
-          previousStatus: from,
-          newStatus: to,
-          changedBy: new mongoose.Types.ObjectId(actor.id),
-          remarks,
-          changedAt: now,
-        },
-      },
-    };
+
+    // Fields to set. For approve/reject we also record who reviewed it and when.
+    const fieldsToSet: Record<string, unknown> = { status: to };
     if (review) {
-      (update.$set as Record<string, unknown>).reviewedBy = new mongoose.Types.ObjectId(actor.id);
-      (update.$set as Record<string, unknown>).reviewedAt = now;
-      (update.$set as Record<string, unknown>).reviewRemarks = remarks ?? null;
+      fieldsToSet.reviewedBy = new mongoose.Types.ObjectId(actor.id);
+      fieldsToSet.reviewedAt = now;
+      fieldsToSet.reviewRemarks = remarks ?? null;
     }
 
+    const historyEntry = {
+      previousStatus: from,
+      newStatus: to,
+      changedBy: new mongoose.Types.ObjectId(actor.id),
+      remarks,
+      changedAt: now,
+    };
+
+    // Only updates the row if it is STILL in the `from` status (concurrency guard).
     const doc = await LeaveRequest.findOneAndUpdate(
       { _id: leaveId, status: from },
-      update,
+      { $set: fieldsToSet, $push: { statusHistory: historyEntry } },
       { new: true, session },
     );
     if (!doc) {

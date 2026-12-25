@@ -1,26 +1,17 @@
-import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Locate the repo-root `data/` directory by walking up from this file until a
- * folder containing `data/` is found. Works both under tsx (src/) and compiled
- * output (dist/), and regardless of the current working directory.
+ * Absolute path to the repo-root `data/` folder.
+ *
+ * This file lives at `backend/src/config/` during development and compiles to
+ * `backend/dist/config/` for production — both are exactly three levels below the
+ * repo root, so `../../../data` points at the right folder no matter where you
+ * start the app from. (`__dirname` is based on this file's location, not the
+ * current working directory.)
  */
-function resolveDataDir(): string {
-  let dir = __dirname;
-  for (let i = 0; i < 8; i += 1) {
-    const candidate = path.join(dir, 'data');
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) return candidate;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  // Fallback: repo root is two levels above backend/src.
-  return path.resolve(__dirname, '../../../data');
-}
+export const DATA_DIR = path.resolve(__dirname, '../../../data');
 
-export const DATA_DIR = resolveDataDir();
-
+/** One folder per kind of data file. */
 export const DATA_PATHS = {
   employees: path.join(DATA_DIR, 'employees'),
   holidays: path.join(DATA_DIR, 'holidays'),

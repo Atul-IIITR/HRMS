@@ -94,16 +94,19 @@ update** (`{_id, status:from}`) se — double transition rukta hai. Detail: `doc
 
 ## MongoDB inspect (Compass / mongosh)
 
-- Connect: `mongodb://127.0.0.1:27018/northwind_hrms?replicaSet=rs0`.
-- mongosh: `mongosh "mongodb://127.0.0.1:27018/northwind_hrms?replicaSet=rs0"` →
+- Connect (your real DB): `mongodb://127.0.0.1:27017/hrmsportal`.
+- mongosh: `mongosh "mongodb://127.0.0.1:27017/hrmsportal"` →
   `db.employees.countDocuments()`, `db.leaverequests.find({status:'PENDING'})`,
   `db.employees.getIndexes()`.
-- Compass mein wahi URI; collections dekh sakte ho.
+- Compass mein wahi URI; `hrmsportal` database kholo — collections: `employees`,
+  `attendances`, `leaverequests`, `holidays`.
+- (Tests ka data alag `hrmsportal_test` DB mein 27018 par hota hai — real data ko touch nahi karta.)
 
 ## Tests chalana
 
-`npm test` (root). Unit (pure) hamesha chalte; integration ke liye `npm run db:start` zaroori
-(replica set). Isolation: alag `_test` DB, `beforeEach` clear. Detail: `docs/TESTING.md`.
+`npm test` (root) — `pretest` hook khud bundled replica set (27018) start kar deta hai, phir
+sab chalte hain. Unit (pure) hamesha chalte; integration bundled RS par. Isolation: alag
+`hrmsportal_test` DB (27018), `beforeEach` clear — real data safe. Detail: `docs/TESTING.md`.
 
 ## Gotchas / cheezein jo maine fix kin
 

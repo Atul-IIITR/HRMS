@@ -10,12 +10,14 @@ working-day math, 1 unit file for AI grounding, 3 integration files). Run it you
 ## How tests are isolated
 
 - `tests/setup/test-env.ts` points the app at a **separate database** —
-  `northwind_hrms_test` on the dev replica set (`TEST_MONGODB_URI` overrides). Development data
-  is never touched.
+  `hrmsportal_test` on the **bundled ephemeral replica set (`:27018`)**, not your real
+  `hrmsportal` data on `:27017` (`TEST_MONGODB_URI` overrides). Development data is never touched,
+  and tests need **no admin rights**.
 - Integration suites `clearDb()` in `beforeEach`, so each test starts clean.
-- Unit tests are **pure** (no DB, no real clock) and run anywhere.
-- Integration tests require the replica set (`npm run db:start`); they drive the real Express app
-  through **Supertest** with cookie-carrying agents.
+- Unit tests are **pure** (no DB, no real clock) and run anywhere — these cover the core leave rules.
+- Integration tests require a replica set; **`npm test` starts the bundled one automatically**
+  (via the `pretest` hook → `npm run db:start`). They drive the real Express app through
+  **Supertest** with cookie-carrying agents.
 
 ## What each suite verifies (and which rule it protects)
 

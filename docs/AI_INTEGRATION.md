@@ -19,7 +19,7 @@ interface LlmProvider { name; model; generateJson(params): Promise<unknown> }
 - **Gemini** → `generateContent` with `responseMimeType: 'application/json'`.
 - **OpenAI** → chat completions with `response_format: { type: 'json_object' }`.
 - `generateJsonWithTimeout` wraps calls in a 30s `AbortController` timeout; temperature `0.1`,
-  bounded `maxOutputTokens`. Defaults: `gemini-2.0-flash` / `gpt-4o-mini` (configurable).
+  bounded `maxOutputTokens`. Defaults: `gemini-flash-lite-latest` / `gpt-4o-mini` (configurable).
 - API keys live only on the server and are **never** exposed to the frontend or logged
   (Pino redaction).
 

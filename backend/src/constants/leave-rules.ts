@@ -26,12 +26,6 @@ export type LeaveStatus = (typeof LEAVE_STATUS)[keyof typeof LEAVE_STATUS];
 /** Statuses that still reserve/consume balance (used by the balance calculation). */
 export const ACTIVE_LEAVE_STATUSES: LeaveStatus[] = [LEAVE_STATUS.PENDING, LEAVE_STATUS.APPROVED];
 
-/** Terminal statuses that release balance. */
-export const TERMINAL_LEAVE_STATUSES: LeaveStatus[] = [
-  LEAVE_STATUS.REJECTED,
-  LEAVE_STATUS.CANCELLED,
-];
-
 export const LEAVE_ENTITLEMENT = {
   /** Casual: 12/year == 1 credited per completed/current month. */
   CASUAL_ANNUAL: 12,

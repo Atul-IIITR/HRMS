@@ -8,7 +8,7 @@ export { AiProviderError } from './types';
 
 /** Sensible, current default models when AI_MODEL is left blank. */
 const DEFAULT_MODELS: Record<string, string> = {
-  gemini: 'gemini-2.0-flash',
+  gemini: 'gemini-flash-lite-latest',
   openai: 'gpt-4o-mini',
 };
 

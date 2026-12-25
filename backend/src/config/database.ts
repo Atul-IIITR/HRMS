@@ -11,10 +11,12 @@ export function areTransactionsEnabled(): boolean {
 
 const REPLICA_SET_HELP = [
   'Leave operations require MongoDB transactions, which need a replica set.',
-  'This project ships a one-command local replica set that does NOT touch your existing MongoDB service:',
+  'Option A (use your MongoDB on 27017): enable a single-node replica set once',
+  '  — data-safe and reversible — by running, in an Administrator PowerShell:',
+  '    powershell -ExecutionPolicy Bypass -File scripts\\enable-replicaset-27017.ps1',
+  'Option B (no admin needed): use the bundled dedicated replica set on 27018:',
   '    npm run db:start      # starts a dedicated mongod (rs0) on port 27018',
-  'Then point MONGODB_URI at it (already the default):',
-  '    mongodb://127.0.0.1:27018/northwind_hrms?replicaSet=rs0',
+  '  then set MONGODB_URI=mongodb://127.0.0.1:27018/hrmsportal?replicaSet=rs0',
   'See README "Replica-set configuration" for details.',
 ].join('\n');
 

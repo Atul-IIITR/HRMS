@@ -13,6 +13,7 @@ import { Badge, RoleBadge } from '../../components/ui/Badge';
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/Feedback';
 import { ConfirmDialog } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
+import { ROLE_OPTIONS } from '../../constants/roles';
 import type { Employee } from '../../types';
 
 export function EmployeesPage() {
@@ -90,9 +91,11 @@ export function EmployeesPage() {
           {isHr && (
             <Select value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} className="w-auto">
               <option value="">All roles</option>
-              <option value="HR_ADMIN">HR Admin</option>
-              <option value="MANAGER">Manager</option>
-              <option value="EMPLOYEE">Employee</option>
+              {ROLE_OPTIONS.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
             </Select>
           )}
           <Select value={isActive} onChange={(e) => { setIsActive(e.target.value); setPage(1); }} className="w-auto">

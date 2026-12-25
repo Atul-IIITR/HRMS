@@ -1,4 +1,4 @@
-import { Schema, model, type Types, type Model, type HydratedDocument } from 'mongoose';
+import { Schema, model, type Types, type Model } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ALL_ROLES, ROLES, type Role } from '../../constants/roles';
 import { toJSONOptions } from '../../utils/mongoose';
@@ -66,7 +66,5 @@ employeeSchema.index({ department: 1 }); // department filter
 employeeSchema.methods.comparePassword = function comparePassword(candidate: string) {
   return bcrypt.compare(candidate, this.passwordHash);
 };
-
-export type EmployeeHydrated = HydratedDocument<EmployeeDoc>;
 
 export const Employee = model<EmployeeDoc, EmployeeModel>('Employee', employeeSchema);

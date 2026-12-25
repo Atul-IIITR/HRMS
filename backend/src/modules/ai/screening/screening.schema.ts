@@ -11,5 +11,3 @@ export const screeningResultSchema = z.object({
     }),
   ),
 });
-
-export type ScreeningResult = z.infer<typeof screeningResultSchema>;
